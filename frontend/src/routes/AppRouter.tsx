@@ -8,7 +8,6 @@ import { ForgotPasswordPage } from "@/pages/auth/ForgotPasswordPage";
 import { LoginPage } from "@/pages/auth/LoginPage";
 import { RegisterPage } from "@/pages/auth/RegisterPage";
 import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage";
-import { RoleWorkspacePage } from "@/pages/workspaces/RoleWorkspacePage";
 import { CardholderDashboardPage } from "@/pages/cardholder/CardholderDashboardPage";
 import { CardsPage } from "@/pages/cardholder/CardsPage";
 import { CardDetailsPage } from "@/pages/cardholder/CardDetailsPage";
@@ -26,6 +25,7 @@ import { TeamWorkloadPage } from "@/pages/analyst/TeamWorkloadPage";
 import { FinancialReconciliationPage } from "@/pages/financial/FinancialReconciliationPage";
 import { OperationsDashboardPage } from "@/pages/operations/OperationsDashboardPage";
 import { SupervisorDashboardPage } from "@/pages/supervisor/SupervisorDashboardPage";
+import { AdminDashboardPage } from "@/pages/admin/AdminDashboardPage";
 import { NotificationsPage } from "@/pages/notifications/NotificationsPage";
 import { AnalyticsDashboardPage } from "@/pages/analytics/AnalyticsDashboardPage";
 import { ReportsPage } from "@/pages/reports/ReportsPage";
@@ -84,16 +84,7 @@ export function AppRoutes() {
         </Route>
 
         <Route element={<ProtectedRoute allowedRoles={["ADMINISTRATOR"]} />}>
-          <Route
-            path="/admin"
-            element={
-              <RoleWorkspacePage
-                role="ADMINISTRATOR"
-                title="Administration Console"
-                subtitle="User, role, and system configuration entry point."
-              />
-            }
-          />
+          <Route path="/admin" element={<AdminDashboardPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

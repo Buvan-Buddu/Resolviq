@@ -223,4 +223,148 @@ describe("Frontend authentication and RBAC flows", () => {
       expect(screen.getByRole("heading", { name: "Access Denied" })).toBeInTheDocument();
     });
   });
+
+  it.each([
+    {
+      role: "CARDHOLDER",
+      expectedText: /Welcome/i,
+    },
+    {
+      role: "DISPUTE_ANALYST",
+      expectedText: /Analyst Dashboard/i,
+    },
+    {
+      role: "DISPUTE_SUPERVISOR",
+      expectedText: /Supervisor Workspace/i,
+    },
+    {
+      role: "OPERATIONS_MANAGER",
+      expectedText: /Operations Management Dashboard/i,
+    },
+    {
+      role: "ADMINISTRATOR",
+      expectedText: /Administration Console/i,
+    },
+  ])("routes $role to its role-specific dashboard after common login", async ({ role, expectedText }) => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(async (url: string) => {
+        const u = String(url);
+        if (u.includes("/auth/refresh")) {
+          return { ok: false, status: 401, json: async () => ({ detail: "No session" }) };
+        }
+        if (u.includes("/auth/login")) {
+          return {
+            ok: true,
+            json: async () => ({
+              access_token: "jwt-token",
+              token_type: "bearer",
+              expires_in: 900,
+              user: {
+                id: "u-role",
+                email: "user@resolviq.com",
+                full_name: `${role} User`,
+                is_active: true,
+                roles: [role],
+                permissions: [],
+                cardholder_id: role === "CARDHOLDER" ? "ch-1" : null,
+                created_at: new Date().toISOString(),
+                updated_at: new Date().toISOString(),
+              },
+            }),
+          };
+        }
+        if (u.includes("/cardholder/dashboard")) {
+          return {
+            ok: true,
+            json: async () => ({
+              cardholder_name: "CARDHOLDER User",
+              total_cards: 1,
+              total_recent_transactions: 0,
+              eligible_transactions: 0,
+              open_disputes: 0,
+              resolved_disputes: 0,
+              recent_transactions: [],
+              recent_disputes: [],
+            }),
+          };
+        }
+        if (u.includes("/analyst/dashboard")) {
+          return {
+            ok: true,
+            json: async () => ({
+              total_open_cases: 0,
+              assigned_cases: 0,
+              unassigned_cases: 0,
+              awaiting_information_cases: 0,
+              nearing_sla_breach_cases: 0,
+              breached_cases: 0,
+              resolved_today_cases: 0,
+              avg_case_age_hours: null,
+            }),
+          };
+        }
+        if (u.includes("/supervisor/overview")) {
+          return {
+            ok: true,
+            json: async () => ({
+              total_team_open_cases: 0,
+              unassigned_cases: 0,
+              pending_approvals_count: 0,
+              at_risk_disputes_count: 0,
+              breached_disputes_count: 0,
+              resolved_today_count: 0,
+              team_workload: [],
+              pending_approvals: [],
+              at_risk_cases: [],
+              breached_cases: [],
+              escalations: [],
+              recent_escalations: [],
+              recent_approvals: [],
+              escalation_history: [],
+              approval_history: [],
+              performance: { total_resolved: 0, total_closed: 0 },
+            }),
+          };
+        }
+        if (u.includes("/operations/dashboard")) {
+          return {
+            ok: true,
+            json: async () => ({
+              total_disputes: 0,
+              open_disputes: 0,
+              closed_disputes: 0,
+              pending_approvals: 0,
+              at_risk_cases: 0,
+              breached_cases: 0,
+              avg_resolution_hours: null,
+              total_write_off_amount: "0.00",
+              total_provisional_credit_amount: "0.00",
+              disputes_by_status: [],
+              disputes_by_reason_code: [],
+              analyst_workload: [],
+            }),
+          };
+        }
+        return { ok: true, json: async () => ({ items: [], unread_count: 0 }) };
+      }),
+    );
+
+    renderWithRouter("/login");
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: "Sign in to ResolvIQ" })).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByLabelText("Email address"), {
+      target: { value: "user@resolviq.com" },
+    });
+    fireEvent.change(screen.getByLabelText("Password"), {
+      target: { value: "StrongPass123!" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: expectedText })).toBeInTheDocument();
+    });
+  });
 });

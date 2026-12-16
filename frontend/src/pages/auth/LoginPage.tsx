@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { ShieldCheck } from "lucide-react";
 import { FormField } from "@/components/FormField";
@@ -25,7 +25,7 @@ function getSafeRedirectTarget(nextParam: string | null, fallback: string): stri
 }
 
 export function LoginPage() {
-  const { login, sessionExpired, clearSessionExpired } = useAuth();
+  const { user, isAuthenticated, isInitializing, login, sessionExpired, clearSessionExpired } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -37,6 +37,10 @@ export function LoginPage() {
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
   });
+
+  if (!isInitializing && isAuthenticated && user) {
+    return <Navigate to={getDefaultRouteForRoles(user.roles)} replace />;
+  }
 
   const onSubmit = async (values: LoginFormValues) => {
     setServerError(null);

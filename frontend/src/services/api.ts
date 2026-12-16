@@ -518,4 +518,50 @@ export const apiClient = {
     const q = qs.toString();
     return request<AuditLogListResponse>(`/audit-logs${q ? `?${q}` : ""}`);
   },
+
+  // Administration
+  adminListUsers: () => request<AuthenticatedUser[]>("/admin/users"),
+  adminUpdateUserStatus: (userId: string, is_active: boolean, reason?: string) =>
+    request<AuthenticatedUser>(`/admin/users/${userId}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ is_active, reason }),
+    }),
+  adminUpdateUserRoles: (userId: string, roles: string[], reason?: string) =>
+    request<AuthenticatedUser>(`/admin/users/${userId}/roles`, {
+      method: "PUT",
+      body: JSON.stringify({ roles, reason }),
+    }),
+  adminListReasonCodes: () =>
+    request<
+      Array<{
+        id: string;
+        code: string;
+        display_name: string;
+        description: string;
+        is_active: boolean;
+        default_sla_days: number;
+        provisional_credit_eligible: boolean;
+      }>
+    >("/admin/reason-codes"),
+  adminListSlaConfigs: () =>
+    request<
+      Array<{
+        id: string;
+        reason_code: string;
+        reason_display_name: string;
+        sla_duration_hours: number;
+        warning_threshold_hours: number;
+        is_active: boolean;
+      }>
+    >("/admin/sla-configs"),
+  adminSystemInfo: () =>
+    request<{
+      app_name: string;
+      app_env: string;
+      write_off_approval_threshold: string;
+      access_token_expire_minutes: number;
+      refresh_token_expire_days: number;
+      login_rate_limit_max_attempts: number;
+      integrations: Record<string, string>;
+    }>("/admin/system-info"),
 };

@@ -75,12 +75,14 @@ test.describe("ResolvIQ Full Browser E2E", () => {
     // Open first case in queue -> Open Investigation Workspace
     await page.getByRole("link", { name: /DSP-/i }).first().click();
     await page.getByRole("link", { name: /Open Investigation Workspace/i }).click();
-    await expect(page.getByText(/Internal Notes/i)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(/Internal Analyst Notes/i)).toBeVisible({ timeout: 10000 });
 
     const noteInput = page.locator("textarea").first();
     await noteInput.fill("E2E analyst verification note.");
     await page.getByRole("button", { name: "Add Internal Note" }).click();
-    await expect(page.getByText("E2E analyst verification note.")).toBeVisible({ timeout: 10000 });
+    await expect(
+      page.getByRole("paragraph").filter({ hasText: "E2E analyst verification note." }).first(),
+    ).toBeVisible({ timeout: 10000 });
   });
 
   test("3. Supervisor workflow: dashboard and pending write-off approvals", async ({ page }) => {

@@ -36,45 +36,62 @@ export function AppLayout() {
   const isAnalyst = Boolean(user?.roles.includes("DISPUTE_ANALYST"));
   const isSupervisor = Boolean(user?.roles.includes("DISPUTE_SUPERVISOR"));
   const isOpsManager = Boolean(user?.roles.includes("OPERATIONS_MANAGER"));
+  const isAdmin = Boolean(user?.roles.includes("ADMINISTRATOR"));
+
+  const rawRoleNav = [
+    ...(isCardholder
+      ? [
+          { to: "/cardholder", label: "Dashboard", icon: LayoutDashboard },
+          { to: "/cardholder/cards", label: "My Cards", icon: CreditCard },
+          { to: "/cardholder/transactions", label: "Transactions", icon: ArrowLeftRight },
+          { to: "/cardholder/disputes", label: "My Disputes", icon: FileWarning },
+          { to: "/cardholder/disputes/new", label: "Raise Dispute", icon: PlusCircle },
+        ]
+      : []),
+    ...(isAnalyst
+      ? [
+          { to: "/analyst", label: "Analyst Dashboard", icon: LayoutDashboard },
+          { to: "/analyst/cases", label: "Case Queue", icon: FileWarning },
+          { to: "/analyst/unassigned", label: "Unassigned Cases", icon: ArrowLeftRight },
+        ]
+      : []),
+    ...(isSupervisor
+      ? [
+          { to: "/supervisor", label: "Supervisor Dashboard", icon: LayoutDashboard },
+          { to: "/analyst/cases", label: "Team Queue", icon: FileWarning },
+          { to: "/analyst/unassigned", label: "Unassigned Cases", icon: ArrowLeftRight },
+          { to: "/supervisor/workload", label: "Team Workload", icon: UserCheck },
+          { to: "/audit-logs", label: "Audit Logs", icon: ScrollText },
+        ]
+      : []),
+    ...(isOpsManager
+      ? [
+          { to: "/operations", label: "Operations Dashboard", icon: LayoutDashboard },
+          { to: "/analytics", label: "Analytics", icon: BarChart3 },
+          { to: "/reports", label: "Reports & CSV", icon: FileSpreadsheet },
+          { to: "/operations/reconciliation", label: "Reconciliation", icon: FileWarning },
+          { to: "/audit-logs", label: "Audit Logs", icon: ScrollText },
+        ]
+      : []),
+    ...(isAdmin
+      ? [
+          { to: "/admin", label: "Admin Console", icon: ShieldCheck },
+          { to: "/analytics", label: "Analytics", icon: BarChart3 },
+          { to: "/reports", label: "Reports & CSV", icon: FileSpreadsheet },
+          { to: "/audit-logs", label: "Audit Logs", icon: ScrollText },
+        ]
+      : []),
+  ];
+
+  const dedupedRoleNav = rawRoleNav.filter(
+    (item, idx, arr) => arr.findIndex((other) => other.to === item.to) === idx,
+  );
 
   const navItems = isAuthenticated
     ? [
-        ...(isCardholder
-          ? [
-              { to: "/cardholder", label: "Dashboard", icon: LayoutDashboard },
-              { to: "/cardholder/cards", label: "My Cards", icon: CreditCard },
-              { to: "/cardholder/transactions", label: "Transactions", icon: ArrowLeftRight },
-              { to: "/cardholder/disputes", label: "My Disputes", icon: FileWarning },
-              { to: "/cardholder/disputes/new", label: "Raise Dispute", icon: PlusCircle },
-            ]
-            : isSupervisor
-            ? [
-                { to: "/supervisor", label: "Supervisor Dashboard", icon: LayoutDashboard },
-                { to: "/analyst/cases", label: "Team Queue", icon: FileWarning },
-                { to: "/analyst/unassigned", label: "Unassigned Cases", icon: ArrowLeftRight },
-                { to: "/supervisor/workload", label: "Team Workload", icon: UserCheck },
-                { to: "/audit-logs", label: "Audit Logs", icon: ScrollText },
-              ]
-            : isAnalyst
-              ? [
-                  { to: "/analyst", label: "Analyst Dashboard", icon: LayoutDashboard },
-                  { to: "/analyst/cases", label: "Case Queue", icon: FileWarning },
-                  { to: "/analyst/unassigned", label: "Unassigned Cases", icon: ArrowLeftRight },
-                ]
-              : isOpsManager
-                ? [
-                    { to: "/operations", label: "Operations Dashboard", icon: LayoutDashboard },
-                    { to: "/analytics", label: "Analytics", icon: BarChart3 },
-                    { to: "/reports", label: "Reports & CSV", icon: FileSpreadsheet },
-                    { to: "/operations/reconciliation", label: "Reconciliation", icon: FileWarning },
-                    { to: "/audit-logs", label: "Audit Logs", icon: ScrollText },
-                  ]
-                : [
-                    { to: workspacePath, label: "Workspace", icon: LayoutDashboard },
-                    { to: "/analytics", label: "Analytics", icon: BarChart3 },
-                    { to: "/reports", label: "Reports & CSV", icon: FileSpreadsheet },
-                    { to: "/audit-logs", label: "Audit Logs", icon: ScrollText },
-                  ]),
+        ...(dedupedRoleNav.length > 0
+          ? dedupedRoleNav
+          : [{ to: workspacePath, label: "Workspace", icon: LayoutDashboard }]),
         { to: "/notifications", label: "Notifications", icon: Bell },
         { to: "/profile", label: "Profile & Security", icon: UserCheck },
         { to: "/", label: "Platform Health", icon: Activity },

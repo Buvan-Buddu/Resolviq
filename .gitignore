@@ -46,6 +46,7 @@ backend/storage/
 *.db
 *.sqlite
 *.sqlite3
+celerybeat-schedule*
 
 # IDEs & OS
 .DS_Store

@@ -56,7 +56,9 @@ async def _ensure_user(
 async def main() -> None:
     if settings.APP_ENV.lower() == "production":
         raise RuntimeError("Refusing to run E2E seed script in production environment.")
-    e2e_password = os.getenv("E2E_TEST_PASSWORD", "StrongPass123!")
+    e2e_password = os.environ.get("E2E_TEST_PASSWORD")
+    if not e2e_password:
+        raise RuntimeError("E2E_TEST_PASSWORD environment variable must be set.")
     engine = create_async_engine(settings.DATABASE_URL, echo=False)
     factory = async_sessionmaker(bind=engine, class_=AsyncSession, expire_on_commit=False)
     async with factory() as s:
@@ -65,6 +67,7 @@ async def main() -> None:
         an_user = await _ensure_user(s, "e2e_an@resolviq.com", "E2E Analyst", RoleCode.DISPUTE_ANALYST, e2e_password)
         sup_user = await _ensure_user(s, "e2e_sup@resolviq.com", "E2E Supervisor", RoleCode.DISPUTE_SUPERVISOR, e2e_password)
         await _ensure_user(s, "e2e_ops@resolviq.com", "E2E Operations", RoleCode.OPERATIONS_MANAGER, e2e_password)
+        await _ensure_user(s, "e2e_admin@resolviq.com", "E2E Administrator", RoleCode.ADMINISTRATOR, e2e_password)
 
         ch = (await s.execute(select(Cardholder).where(Cardholder.user_id == ch_user.id))).scalar_one()
         card = (await s.execute(select(Card).where(Card.cardholder_id == ch.id))).scalar_one_or_none()
