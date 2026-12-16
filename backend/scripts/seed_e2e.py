@@ -84,20 +84,45 @@ async def main() -> None:
             s.add(card)
             await s.flush()
 
-        # Ensure an eligible posted transaction without an open dispute
-        elig_ref = f"E2E-ELIG-{uuid.uuid4().hex[:6].upper()}"
-        txn_elig = Transaction(
-            card_id=card.id,
-            external_tx_ref=elig_ref,
-            merchant_name="E2E Coffee Shop",
-            amount=Decimal("45.00"),
-            currency="USD",
-            transaction_date=datetime.now(timezone.utc) - timedelta(days=2),
-            posting_date=datetime.now(timezone.utc) - timedelta(days=1),
-            status=TransactionStatus.POSTED,
+        # Ensure at least one eligible posted E2E Coffee Shop transaction has no open dispute
+        open_tx_ids = select(DisputeCase.transaction_id).where(
+            DisputeCase.status.in_(
+                [
+                    DisputeStatus.SUBMITTED,
+                    DisputeStatus.UNDER_REVIEW,
+                    DisputeStatus.INFO_REQUESTED,
+                    DisputeStatus.CHARGEBACK_RAISED,
+                    DisputeStatus.MERCHANT_RESPONDED,
+                    DisputeStatus.PRE_ARBITRATION,
+                ]
+            )
         )
-        s.add(txn_elig)
-        await s.flush()
+        existing_elig = (
+            await s.execute(
+                select(Transaction)
+                .where(
+                    Transaction.card_id == card.id,
+                    Transaction.merchant_name == "E2E Coffee Shop",
+                    Transaction.status == TransactionStatus.POSTED,
+                    ~Transaction.id.in_(open_tx_ids),
+                )
+                .limit(1)
+            )
+        ).scalar_one_or_none()
+        if existing_elig is None:
+            elig_ref = f"E2E-ELIG-{uuid.uuid4().hex[:6].upper()}"
+            txn_elig = Transaction(
+                card_id=card.id,
+                external_tx_ref=elig_ref,
+                merchant_name="E2E Coffee Shop",
+                amount=Decimal("45.00"),
+                currency="USD",
+                transaction_date=datetime.now(timezone.utc) - timedelta(days=2),
+                posting_date=datetime.now(timezone.utc) - timedelta(days=1),
+                status=TransactionStatus.POSTED,
+            )
+            s.add(txn_elig)
+            await s.flush()
 
         # Ensure a pending write-off approval exists for Supervisor E2E
         existing_app = (

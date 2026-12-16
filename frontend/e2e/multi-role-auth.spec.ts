@@ -20,6 +20,7 @@ test.describe("Multi-Role Authentication, Routing & RBAC (All 5 Roles)", () => {
     await expect(page.getByRole("link", { name: "My Cards" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Raise Dispute" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Admin Console" })).toHaveCount(0);
+    await page.screenshot({ path: "../docs/screenshots/dashboard-cardholder.png" });
 
     await page.getByRole("button", { name: /sign out/i }).click();
     await page.waitForURL(/\/login/, { timeout: 10000 });
@@ -32,6 +33,7 @@ test.describe("Multi-Role Authentication, Routing & RBAC (All 5 Roles)", () => {
     await page.waitForURL(/\/analyst/, { timeout: 10000 });
     await expect(page.getByText("DISPUTE_ANALYST", { exact: true }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: /Analyst Dashboard/i })).toBeVisible();
+    await page.screenshot({ path: "../docs/screenshots/dashboard-analyst.png" });
 
     await page.getByRole("link", { name: "Case Queue", exact: true }).click();
     await expect(page.getByRole("link", { name: /DSP-/i }).first()).toBeVisible({ timeout: 10000 });
@@ -51,6 +53,7 @@ test.describe("Multi-Role Authentication, Routing & RBAC (All 5 Roles)", () => {
     await expect(page.getByText("DISPUTE_SUPERVISOR", { exact: true }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: /Supervisor Workspace/i })).toBeVisible();
     await expect(page.getByText("APR-E2E-001")).toBeVisible({ timeout: 10000 });
+    await page.screenshot({ path: "../docs/screenshots/dashboard-supervisor.png" });
 
     await page.getByRole("link", { name: "Team Workload" }).click();
     await expect(page).toHaveURL(/\/supervisor\/workload/);
@@ -66,6 +69,7 @@ test.describe("Multi-Role Authentication, Routing & RBAC (All 5 Roles)", () => {
     await page.waitForURL(/\/operations/, { timeout: 10000 });
     await expect(page.getByText("OPERATIONS_MANAGER", { exact: true }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: /Operations Management Dashboard/i })).toBeVisible();
+    await page.screenshot({ path: "../docs/screenshots/dashboard-operations.png" });
 
     await page.getByRole("link", { name: "Analytics" }).click();
     await expect(page.getByRole("heading", { name: /Analytics & Performance/i })).toBeVisible();
@@ -88,6 +92,7 @@ test.describe("Multi-Role Authentication, Routing & RBAC (All 5 Roles)", () => {
     await expect(page.getByText("ADMINISTRATOR", { exact: true }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "Administration Console" })).toBeVisible();
     await expect(page.getByText("e2e_admin@resolviq.com")).toBeVisible({ timeout: 10000 });
+    await page.screenshot({ path: "../docs/screenshots/dashboard-admin.png" });
 
     // Tabs: Reason Code Configuration, SLA Configuration, System Configuration
     await page.getByRole("button", { name: "Reason Code Configuration" }).click();

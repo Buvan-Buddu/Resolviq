@@ -18,7 +18,10 @@ test.describe("ResolvIQ Full Browser E2E", () => {
 
     // Role-based navigation -> Raise Dispute
     await page.getByRole("link", { name: "Raise Dispute" }).click();
-    const row = page.locator("tr", { hasText: "E2E Coffee Shop" }).first();
+    const row = page
+      .locator("tr", { hasText: "E2E Coffee Shop" })
+      .filter({ has: page.locator("button:not([disabled])") })
+      .first();
     await expect(row).toBeVisible({ timeout: 10000 });
     await row.locator("button").first().click();
 
